@@ -1,0 +1,12 @@
+# Versions used for the paper (20-21 Nov 2026).
+# anySQL 0.2.0 is not on PyPI at this commit, so it is pinned by commit.
+anysql-sdk @ git+https://github.com/sadayamuthu/anysql@88e2a40a57deb79176fc82894bcc250221281bf9
+agentdojo==0.1.35
+anthropic==2.10.0
+openai==3.55.1
+duckdb==2.0.0
+pandas==3.1.1
+pyarrow==26.0.1
+numpy==2.5.5
+# Figures only
+matplotlib

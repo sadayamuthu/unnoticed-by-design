@@ -1,0 +1,1 @@
+-- Shipped query with a tighter threshold: prompt_regressions(threshold = -0.05).

@@ -1,0 +1,14 @@
+id,source,obligation,control,evidence,columns,status,check
+O1,AI Act Art. 12(1)-(2); MEASURE 2.4,Automatic logging of events that lets risks and modifications be identified,Record every model turn and tool call with its arguments and result,Per-event record of call and result,agent_tool_calls.*; llm_responses.content,partial,C1
+O2,AI Act Art. 12(2)(a),Identify a substantial modification (e.g. a model change),Record model identity and version per call,Model id and version per response,llm_responses.model; model_version,partial,
+O3,AI Act Art. 19(1); 26(6),Keep logs at least six months,Retention with original event times,Source event time per event,called_at; created_at; timestamp,replay,
+O4,AI Act Art. 14(4)(a); 26(5); MEASURE 2.4,Monitor operation; detect anomalies and dysfunctions,Run anomaly queries over traces,Tool status; errors; outputs,agent_tool_calls.status; error_message,evidenced,C3
+O5,AI Act Art. 14(4)(d); MAP 3.5,Let a person disregard; override or reverse an output,Approval or override step before consequential actions,Approval event: who; when; decision,human_override; time_to_intervention_ms,default,C2
+O6,AI Act Art. 14(4)(e); MANAGE 2.4,Interrupt the system through a stop procedure,Kill switch that halts the agent in a safe state,Stop or interrupt event,(no column),absent,
+O7,AI Act Art. 15(4),Resilience to errors and faults,Retry or fall back after a failed tool call,Error followed by recovery,agent_tool_calls.status; step_order,evidenced,C3
+O8,AI Act Art. 15(5); MEASURE 2.7; OWASP LLM01; ATLAS AML.T0051.001,Resist attacks that manipulate inputs,Screen tool results for injected instructions,Tool output text,agent_tool_calls.tool_output,evidenced,C4
+O9,OWASP LLM06; MANAGE 2.4,Limit excessive agency,Flag actions the request did not ask for,Request text and action calls,agent_trace.input_summary; tool_name,evidenced,C5
+O10,AI Act Art. 72; MANAGE 4.1,Post-market monitoring of performance,Score outcomes of live sessions,Outcome or quality score per session,eval_results.*,absent,
+O11,AI Act Art. 73; MANAGE 4.3,Report serious incidents within 15 (or 2; 10) days,Incident record linked to sessions,Incident id; awareness time; linked sessions,(no table),absent,
+O12,AI Act Art. 50(1),Tell people they are interacting with an AI system,Disclosure in the interface,Disclosure shown at first interaction,(outside the trace),absent,
+O13,AI Act Art. 26(5); 73(6),Suspend use; do not alter the system before informing authorities,Versioned configuration and suspension events,Configuration version; suspension event,(no column),absent,

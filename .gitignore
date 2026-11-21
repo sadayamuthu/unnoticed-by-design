@@ -1,0 +1,11 @@
+# Downloaded inputs (fetch_data.sh): AgentDojo runs and the GSM8K / MMLU-Pro test sets
+data/
+silent/data/
+# Generated tables and figures
+*/out/
+# Local
+.venv/
+__pycache__/
+.DS_Store
+*.log
+!policy/evidence.log

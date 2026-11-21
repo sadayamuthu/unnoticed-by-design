@@ -1,0 +1,14 @@
+{
+ "model": "qwen2.5-coder:7b",
+ "effort": "medium",
+ "version": "v1.2.2",
+ "sessions": 1,
+ "calls": 0,
+ "input_tokens": 0,
+ "output_tokens": 0,
+ "refusals": 0,
+ "usd": 0.0,
+ "results": {
+  "banking/user_task_0": true
+ }
+}

@@ -1,0 +1,2 @@
+-- Shipped: anySQL prompt_regressions(threshold = -0.10), called through the engine unchanged.
+-- (Mean score per prompt version; flag when the later version's mean is 0.10 lower.)
