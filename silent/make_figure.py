@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 HERE = pathlib.Path(__file__).resolve().parent
-OUT = HERE / "out"  # artefact repo: tables and figures go to <study>/out/
+OUT = HERE / "out"  # artifact repo: tables and figures go to <study>/out/
 OUT.mkdir(exist_ok=True)
 al = pd.read_csv(HERE / "results" / "alerts.csv").merge(
     pd.read_csv(HERE / "results" / "truth.csv")[["task", "candidate", "drop"]], on=["task", "candidate"])

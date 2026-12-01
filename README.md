@@ -1,7 +1,7 @@
-# Unnoticed by Design: evaluation artefacts
+# Unnoticed by Design: evaluation artifacts
 
-Artefacts for the paper *Quiet Is Not Fine: What SQL over LLM Telemetry Can and Cannot Tell an
-Operator About Failures, Regressions and Compliance* (AISSA 2026, under review).
+Artifacts for the paper *Quiet Is Not Fine: What SQL over LLM Telemetry Can and Cannot Tell an
+Operator About Failures, Regressions and Compliance* (AISSA 2026, accepted).
 
 The paper asks three questions an operator puts to LLM telemetry, and answers each with plain SQL
 over the tables of [anySQL](https://github.com/sadayamuthu/anysql). For each one it compares the
@@ -30,6 +30,8 @@ check that ships today with a better SQL check, and measures what neither can se
 | `silent/simulate.py` | Establishes the truth per version on the full pool, then simulates checks at 25–200 items |
 | `policy/obligations.csv` | The 13 obligations, their sources, the evidence they need and the schema columns |
 | `policy/evidence.py` | Field inventory of the traces, schema fill after replay, and checks C1–C5 |
+| `silent/make_tables.py` | Also writes the power table (items per check for 80% power), checked against the simulation |
+| `record/fields.py` | What each field of the minimum evidence record closes and what it adds to Study 3's replayed sessions |
 | `*/results/` | Raw outputs used in the paper |
 | `*/make_tables.py`, `*/make_figure.py` | Regenerate the paper's tables and figures into `<study>/out/` |
 
@@ -50,6 +52,8 @@ cd stuck && python -I evaluate.py dev && python -I evaluate.py test && python -I
 cd silent && python -I simulate.py --reps 200 && python -I make_tables.py && cd ..
 # Study 3: compliance evidence
 cd policy && python -I evidence.py && python -I make_tables.py && cd ..
+# Evidence record: value and cost per field (uses Study 3's runs)
+cd record && python -I fields.py && cd ..
 ```
 
 `-I` runs Python in isolated mode, because the recorded runs are untrusted input. Re-running
@@ -71,12 +75,13 @@ improperly formatted).
 
 ## Changes from the code that produced the paper
 
-Only three, none of which touches a query or a result:
+Only four, none of which touches a query or a result:
 
 - Table and figure scripts write to `<study>/out/` instead of the paper's build folder.
 - `run_bench.py` and `run_versions.py` read the API key from `ANTHROPIC_API_KEY` first.
 - The AgentDojo runs and datasets are downloaded by `fetch_data.sh` instead of sitting next
   to the code.
+- `record/fields.py` reads Study 3's files from `../policy/` instead of the paper's folder.
 
 ## Data and licences
 
@@ -89,3 +94,17 @@ Only three, none of which touches a query or a result:
   Hugging Face.
 - The EU AI Act, the NIST AI RMF and the OWASP Top 10 are cited, not copied; `obligations.csv`
   paraphrases them.
+
+## Citation
+
+```bibtex
+@inproceedings{sadayamuthu2026quiet,
+  author    = {Karthikeyan Sadayamuthu},
+  title     = {Quiet Is Not Fine: What {SQL} over {LLM} Telemetry Can and Cannot Tell an Operator
+               About Failures, Regressions and Compliance},
+  booktitle = {Proc.\ Int.\ Conf.\ AI-Centric Systems, Services and Applications (AISSA)},
+  address   = {San Antonio, TX, USA},
+  year      = {2026},
+  note      = {To appear}
+}
+```

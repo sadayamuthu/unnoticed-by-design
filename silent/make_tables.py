@@ -4,7 +4,7 @@ import pathlib
 import pandas as pd
 
 HERE = pathlib.Path(__file__).resolve().parent
-OUT = HERE / "out"  # artefact repo: tables and figures go to <study>/out/
+OUT = HERE / "out"  # artifact repo: tables and figures go to <study>/out/
 OUT.mkdir(exist_ok=True)
 tr = pd.read_csv(HERE / "results" / "truth.csv")
 sm = pd.read_csv(HERE / "results" / "summary.csv")
@@ -68,5 +68,41 @@ for cls, label in [("no change", "No change"), ("moderate", "Moderate"), ("large
 t[-1] = "\\bottomrule"
 t += ["\\end{tabular}", "\\end{table}"]
 out.append("\\newcommand{\\TableAlerts}{%\n" + "\n".join(t) + "}")
+# Power of the paired test (R3), normal approximation to one-sided McNemar with continuity correction.
+# A drop of d points that adds one-way flips on top of a two-way flip rate f gives discordance p = f + d.
+# Items for 80% power: n = ((z_a sqrt(p) + z_b sqrt(p - d^2)) / d)^2. Unpaired R2 (per version) for comparison.
+# Checked against the simulation: predicted R3 power for each moderate pair (its own b, c) vs simulated rate.
+import math
+from statistics import NormalDist
+
+ND = NormalDist()
+ZA, ZB = ND.inv_cdf(0.95), ND.inv_cdf(0.80)
+pcand = pd.read_csv(HERE / "results" / "per_candidate.csv")
+errs = []
+for _, q in tr[(tr.truth == "regression") & (tr["drop"] <= 0.15)].iterrows():
+    pdisc, d = (q.b + q.c) / q["items"], (q.b - q.c) / q["items"]
+    for n in [50, 100, 200]:
+        pred = ND.cdf((n * d - 1 - ZA * math.sqrt(n * pdisc)) / math.sqrt(n * (pdisc - d * d)))
+        sim = pcand[(pcand.task == q.task) & (pcand.candidate == q.candidate) & (pcand.n == n)].R3.iloc[0]
+        errs.append(abs(pred - sim))
+out.append(f"\\newcommand{{\\PowerMAE}}{{{100 * sum(errs) / len(errs):.0f}}}")
+out.append(f"\\newcommand{{\\PowerMaxErr}}{{{100 * max(errs):.0f}}}")
+t = ["\\begin{table}[t]", "\\caption{Items per check for 80\\% power ($\\alpha=0.05$, one-sided). $f$: share of items that flip between two identical runs (A/A). Paired: R3; unpaired: R2, per version.}",
+     "\\label{tab:power}", "\\centering\\footnotesize", "\\begin{tabular}{@{}l r r r r r r r@{}}", "\\toprule",
+     " & & \\multicolumn{3}{c}{Paired, drop of} & \\multicolumn{3}{c}{Unpaired, drop of} \\\\",
+     "\\cmidrule(lr){3-5}\\cmidrule(l){6-8}", "Task & $f$ & 2 & 5 & 10 & 2 & 5 & 10 \\\\", "\\midrule"]
+for task, g in tr[tr.candidate.isin(["aa1", "aa2"])].groupby("task"):
+    f = ((g.b + g.c) / g["items"]).mean()
+    p0 = g.acc_base.iloc[0]
+    cells_p, cells_u = [], []
+    for d in [0.02, 0.05, 0.10]:
+        pdisc = f + d
+        cells_p.append(math.ceil(((ZA * math.sqrt(pdisc) + ZB * math.sqrt(pdisc - d * d)) / d) ** 2))
+        p1 = p0 - d
+        pb = (p0 + p1) / 2
+        cells_u.append(math.ceil(((ZA * math.sqrt(2 * pb * (1 - pb)) + ZB * math.sqrt(p0 * (1 - p0) + p1 * (1 - p1))) / d) ** 2))
+    t.append(f"{TASK[task]} & {100 * f:.1f}\\% & " + " & ".join(f"{x:,}".replace(",", "{,}") for x in cells_p + cells_u) + " \\\\")
+t += ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
+out.append("\\newcommand{\\TablePower}{%\n" + "\n".join(t) + "}")
 (OUT / "results.tex").write_text("\n".join(out) + "\n")
 print("wrote results.tex, reps", reps)

@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 HERE = pathlib.Path(__file__).resolve().parent
-OUT = HERE / "out"  # artefact repo: tables and figures go to <study>/out/
+OUT = HERE / "out"  # artifact repo: tables and figures go to <study>/out/
 OUT.mkdir(exist_ok=True)
 lab = pd.read_csv(HERE / "results" / "test_labels.csv")
 hits = pd.read_csv(HERE / "results" / "test_hits.csv")

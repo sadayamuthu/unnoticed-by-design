@@ -3,7 +3,7 @@ import csv, pathlib
 import pandas as pd
 
 HERE = pathlib.Path(__file__).resolve().parent
-OUT = HERE / "out"  # artefact repo: tables and figures go to <study>/out/
+OUT = HERE / "out"  # artifact repo: tables and figures go to <study>/out/
 OUT.mkdir(exist_ok=True)
 ob = list(csv.DictReader(open(HERE / "obligations.csv")))
 cs = pd.read_csv(HERE / "results" / "checks_summary.csv")
